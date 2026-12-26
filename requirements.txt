@@ -12,3 +12,4 @@ scipy
 statsmodels
 requests
 python-dotenv
+cryptography

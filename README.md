@@ -6,6 +6,8 @@ Zippto runs midnight-4 AM delivery in Bengaluru, Mumbai, Gurugram and Hyderabad.
 
 **Live dashboard:** https://zippto-night-owl-86.streamlit.app
 
+The dashboard is not a static snapshot. It queries a MySQL-compatible TiDB Cloud database on every load: the sidebar filters (city, store, night/day, experiment group, hour, date range) are pushed into the SQL, and every page shows the query it ran.
+
 ## Results at a glance
 
 - Night delivery loses **Rs 21.52 per order** on the cost-sheet method (Rs 34.44 if refunds are charged in full); day delivery makes **Rs 97.17**.
@@ -65,8 +67,8 @@ load.py            loads the cleaned data into MySQL and runs sql/
 extras.py          forecast, data-quality tables
 bonus.py           placebo check
 memo.py            builds the CFO memo PDF
-app.py             full Streamlit app (reads MySQL)
-app_cloud.py       public demo app (reads outputs/*.csv, no database)
+app.py             Streamlit app that queries the live MySQL-compatible database
+app_cloud.py       offline fallback app (reads outputs/*.csv, no database)
 ask.py             natural-language question -> validated SQL -> answer
 sql/               schema, views, 12 business questions, read-only user
 docs/              definitions, data dictionary, cleaning report, unit economics, experiment, AI judgment
@@ -91,7 +93,22 @@ python -m pytest
 streamlit run app.py
 ```
 
-`app.py` reads the warehouse. `app_cloud.py` reads only `outputs/*.csv`, so it runs with no database and no API key; that is what the public dashboard serves.
+`app.py` reads the warehouse; that is what the public dashboard serves. `app_cloud.py` reads only `outputs/*.csv`, so it runs with no database and no API key if you want the demo offline.
+
+## Live database
+
+The public dashboard queries a real database instead of replaying result files.
+
+| What | Value |
+| --- | --- |
+| Engine | TiDB Cloud Serverless (MySQL 8 compatible, TLS with the ISRG Root X1 CA in `certs/`) |
+| Host | `gateway01.us-east-1.prod.aws.tidbcloud.com:4000` |
+| Database | `zippto_night_owl` |
+| Tables | `orders` 316,981 cleaned delivered orders; `customers` 42,000; `stores` 28; `experiment_assignment` 42,000 |
+| Views | `v_orders` (since-launch orders with hour, night flag, week, revenue, store cost and margin) and `v_ai` (the surface the Ask the Data page may query) |
+| Read-only user | `ai_ro` holds SELECT on `v_orders`, `v_ai` and `experiment_assignment` only. It cannot read the `orders` table. |
+
+`sql/schema.sql`, `sql/views.sql` and `sql/readonly_user.sql` build the warehouse and `load.py` loads it with the same column mapping the pipeline uses. Connection strings live in the Streamlit app secrets (`DB_URL`, `READONLY_DB_URL`) and in a local `.env`; neither is committed. `.env.example` shows the shape of both.
 
 ## Docs and the memo
 
