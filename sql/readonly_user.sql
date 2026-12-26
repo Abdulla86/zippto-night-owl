@@ -5,3 +5,5 @@ CREATE USER IF NOT EXISTS 'ai_ro'@'%' IDENTIFIED BY 'change_me';
 GRANT SELECT ON zippto_night_owl.v_orders TO 'ai_ro'@'%';
 GRANT SELECT ON zippto_night_owl.v_ai TO 'ai_ro'@'%';
 GRANT SELECT ON zippto_night_owl.experiment_assignment TO 'ai_ro'@'%';
+GRANT SELECT ON zippto_night_owl.stores TO 'ai_ro'@'%';
+GRANT SELECT ON zippto_night_owl.customers TO 'ai_ro'@'%';
