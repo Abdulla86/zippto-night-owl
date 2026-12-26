@@ -1,0 +1,9 @@
+issue,raw_count,affected_rows,action,final_count
+Duplicate order rows,340249,3702,Keep one row per order_id,336547
+Test orders,336547,900,Excluded (is_test),335647
+City spelling variants,340249,102359,Mapped to four names,340249
+UTC timestamps,340249,102224,Converted to IST (+5:30),340249
+Refund rows,10128,10005,Attached to the original order after removing 123 duplicates,10005
+Cancelled orders,335647,8661,Excluded,0
+Missing delivered_minutes,340249,18921,Refunded and cancelled raw rows; not imputed,0
+Missing promo_code,340249,280899,Treated as no promo,340249

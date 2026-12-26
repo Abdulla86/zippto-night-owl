@@ -1,0 +1,108 @@
+# Zippto Night Owl
+
+Night delivery economics for a 10-minute grocery app. Built for the AccioJob India AI Open, Round 2.
+
+Zippto runs midnight-4 AM delivery in Bengaluru, Mumbai, Gurugram and Hyderabad. The CFO wants to know whether night delivery earns its keep. Growth wants to know whether waiving the delivery fee at night grows the business. This repo cleans eight weeks of raw order data, models the night unit economics, reads the free-delivery experiment, and lands on a decision a CFO can act on.
+
+## Results at a glance
+
+- Night delivery loses **Rs 21.52 per order** on the cost-sheet method (Rs 34.44 if refunds are charged in full); day delivery makes **Rs 97.17**.
+- Break-even is about **47 night orders per store-night** against a median of **31**. By city: Bengaluru 45, Mumbai 40, Gurugram 23, Hyderabad 23.
+- The free-delivery waiver lifted night orders per user **14.9%** overall. The week-1 conversion gap (8.6% vs 6.6%) faded to zero by week 8, average basket was flat, and variable margin per user fell **Rs 8.77** (Holm p = 0.018).
+- Recommendation: **stop the waiver, keep night delivery running, fix store occupancy in Gurugram and Hyderabad.**
+
+Full numbers, SQL and charts are in `outputs/`, `docs/` and the memo.
+
+## The dataset
+
+Eight weeks of orders from launch (28 Sep 2026 to 22 Nov 2026), 340,249 raw rows.
+
+| File | Rows | What it holds |
+| --- | --- | --- |
+| `orders.csv` | 340,249 | order_id, customer_id, store_id, rider_id, city, created_at, source_system, status, gmv, discount, delivery_fee, promo_code, promised_minutes, delivered_minutes, is_test |
+| `customers.csv` | 42,000 | customer_id, city, signup_date |
+| `stores.csv` | 28 | store_id, city, night_enabled (16 of 28 run at night) |
+| `riders.csv` | 240 | rider_id, city |
+| `experiment_assignment.csv` | 42,000 | customer_id, experiment_group, assigned_at |
+| `cost_rider_by_hour.csv` | 24 | hour, rider_cost_per_order |
+| `cost_sheet.json` | - | margin on goods, packaging, night store cost |
+
+The dataset is not in this repo. Put the files in `data/` before running the pipeline.
+
+## Cleaning decisions
+
+Cleaning is the first half of the work. Each decision below changes an answer if you get it wrong.
+
+| Issue | Affected rows | Decision |
+| --- | --- | --- |
+| Duplicate order rows | 3,702 | Keep one row per order_id. 1,133 are exact copies; the rest are conflicting repeats that differ on some columns. |
+| Mixed timestamp formats | 102,224 | `legacy_pos` rows are UTC (`Z` suffix), `app` rows are naive IST. Convert the UTC rows +5:30, leave the rest alone. Skipping this moves a third of night orders into the day. |
+| City spelling variants | 102,359 | 13 spellings mapped to four cities (`blr`, `bangalore`, `bombay`, `gurgaon`, `hyd`, trailing spaces). |
+| Refund rows | 10,005 | Refunds arrive as separate negative rows stamped about six hours after the parent order. Remove 123 duplicate refunds, then net each refund onto its parent order. |
+| Test orders | 900 | Excluded via `is_test`. |
+| Cancelled orders | 8,661 | Excluded. |
+| Missing `delivered_minutes` | 18,921 | All are refunded or cancelled rows. Not imputed. |
+| Missing `promo_code` | 280,899 | Treated as no promo. |
+
+Result: **316,981 delivered orders**.
+
+## How the numbers are built
+
+- **Night** is 00:00-03:59 IST. Analysis window starts 28 Sep 2026.
+- **Margin** = 22% of (GMV - discount) + delivery fee - rider cost - Rs 7 packaging - store cost.
+- **Store cost** is Rs 2,300 per night-enabled store per night, spread over that store's night orders for the whole period. It belongs to each store, not to the city as a pool; spreading it city-wide was the first version's mistake and it flipped the ranking.
+- **Refunds** are excluded from the headline margin because the cost sheet excludes them. Both views are reported (Rs -21.52 vs Rs -34.44 per night order).
+- **Experiment**: customers were randomised to free night delivery or control. Balance, bootstrap confidence intervals and Holm correction are in `outputs/experiment.csv` and `outputs/tests.csv`; daytime orders act as a placebo.
+
+## Repo map
+
+```
+pipeline.py        cleaning, unit economics, experiment, weekly readout
+cleaning.py        city normalisation, UTC->IST, store cost allocation
+load.py            loads the cleaned data into MySQL and runs sql/
+extras.py          forecast, data-quality tables
+bonus.py           placebo check
+memo.py            builds the CFO memo PDF
+app.py             full Streamlit app (reads MySQL)
+app_cloud.py       public demo app (reads outputs/*.csv, no database)
+ask.py             natural-language question -> validated SQL -> answer
+sql/               schema, views, 12 business questions, read-only user
+docs/              definitions, data dictionary, cleaning report, unit economics, experiment, AI judgment
+outputs/           every result table the dashboard and memo use
+reports/           CFO_Decision_Memo.pdf
+tests/             pytest suite for cleaning and cost allocation
+```
+
+## Run it locally
+
+Requires Python 3.10+ and MySQL 8.
+
+```bash
+pip install -r requirements.txt
+cp .env.example .env          # fill in DB_URL, READONLY_DB_URL and GROQ_API_KEY
+python pipeline.py data       # clean the data, write outputs/
+python load.py                # build the warehouse, run sql/, answer the 12 questions
+python extras.py
+python bonus.py
+python make_readonly.py       # read-only user for the Ask the Data page
+python -m pytest
+streamlit run app.py
+```
+
+`app.py` reads the warehouse. `app_cloud.py` reads only `outputs/*.csv`, so it runs with no database and no API key; that is what the public dashboard serves.
+
+## Docs and the memo
+
+- `reports/CFO_Decision_Memo.pdf` - one-page decision memo for the CFO.
+- `docs/business_definitions.md` - what night, margin, store cost and refunds mean here.
+- `docs/data_quality_report.md` - every cleaning issue with counts.
+- `docs/unit_economics_analysis.md` - margin build and the city ranking.
+- `docs/experiment_analysis.md` - the free-delivery readout.
+- `docs/business_answers.md` - the 12 business questions with the SQL that answers each.
+- `docs/AI_JUDGMENT.md` - where AI helped and the mistake it made.
+
+## Limits
+
+- Store cost is spread over the whole period, not night by night, so per-store margin assumes even occupancy. City and store totals include idle nights.
+- Eight weeks covers one season and one launch curve; the forecast is a seasonal naive baseline and the backtest shows a heavier model did worse.
+- The experiment measures the waiver, not night delivery itself: there is no randomised control for running night delivery at all.

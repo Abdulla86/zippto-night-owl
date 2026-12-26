@@ -1,0 +1,2 @@
+model,mae,mape_pct,rejected_model_mae
+seasonal naive (repeat last week),19.4,3.9,23.4

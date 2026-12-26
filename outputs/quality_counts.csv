@@ -1,0 +1,13 @@
+check,count
+Raw rows,340249
+Exact duplicate rows,1133
+Duplicate rows removed,3702
+UTC rows,102224
+City rows corrected,102359
+Test orders,900
+Refund rows,10005
+Orders with multiple refunds,0
+Partial refunds,9939
+Cancelled orders,8661
+Delivered orders,316981
+Missing delivery minutes,18921

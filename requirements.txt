@@ -1,0 +1,14 @@
+pandas
+numpy
+sqlalchemy
+pymysql
+openpyxl
+pytest
+streamlit
+plotly
+reportlab
+sqlglot
+scipy
+statsmodels
+requests
+python-dotenv

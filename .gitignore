@@ -1,0 +1,17 @@
+# secrets
+.env
+.env.*
+!.env.example
+# virtual environments
+important/
+.venv/
+# data and row-level records
+data/
+outputs/clean_delivered.csv
+*.zip
+# private prep notes
+reports/Walkthrough_Guide.pdf
+guide.py
+# cache
+__pycache__/
+.pytest_cache/

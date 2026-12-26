@@ -1,0 +1,4 @@
+CREATE TABLE stores(store_id VARCHAR(10) PRIMARY KEY, city VARCHAR(20), night_enabled BOOLEAN);
+CREATE TABLE customers(customer_id VARCHAR(20) PRIMARY KEY, city VARCHAR(20), signup_date DATE);
+CREATE TABLE experiment_assignment(customer_id VARCHAR(20) PRIMARY KEY, experiment_group VARCHAR(20), assigned_at DATE, FOREIGN KEY(customer_id) REFERENCES customers(customer_id));
+CREATE TABLE orders(order_id VARCHAR(20) PRIMARY KEY, customer_id VARCHAR(20), store_id VARCHAR(10), city VARCHAR(20), ts DATETIME, gmv DECIMAL(10,2), discount DECIMAL(10,2), delivery_fee DECIMAL(8,2), refund DECIMAL(10,2), promised_minutes INT, delivered_minutes DECIMAL(6,1), rider_cost DECIMAL(8,2), INDEX(ts), INDEX(customer_id), FOREIGN KEY(store_id) REFERENCES stores(store_id), FOREIGN KEY(customer_id) REFERENCES customers(customer_id));
