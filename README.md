@@ -2,7 +2,9 @@
 
 Night delivery economics for a 10-minute grocery app. Built for the AccioJob India AI Open, Round 2.
 
-Zippto runs midnight-4 AM delivery in Bengaluru, Mumbai, Gurugram and Hyderabad. The CFO wants to know whether night delivery earns its keep. Growth wants to know whether waiving the delivery fee at night grows the business. This repo cleans eight weeks of raw order data, models the night unit economics, reads the free-delivery experiment, and lands on a decision a CFO can act on.
+Zippto runs midnight-4 AM delivery in Bengaluru, Mumbai, Gurugram and Hyderabad. The CFO wants to know whether night delivery earns its keep. Growth wants to know whether waiving the delivery fee at night grows the business. This repo cleans the raw order data, models the night unit economics, reads the free-delivery experiment, and lands on a decision a CFO can act on.
+
+**Live dashboard:** https://zippto-night-owl-86.streamlit.app
 
 ## Results at a glance
 
@@ -15,7 +17,7 @@ Full numbers, SQL and charts are in `outputs/`, `docs/` and the memo.
 
 ## The dataset
 
-Eight weeks of orders from launch (28 Sep 2026 to 22 Nov 2026), 340,249 raw rows.
+Sixteen weeks of order history, 340,249 raw rows. Night delivery launched on 28 Sep 2026, so the night analysis window is the eight weeks from 28 Sep to 22 Nov 2026 (173,726 delivered orders).
 
 | File | Rows | What it holds |
 | --- | --- | --- |

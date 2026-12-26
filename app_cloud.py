@@ -50,6 +50,7 @@ s.title('Filters')
 cities = s.multiselect('City', sorted(city.city.unique())) if len(city) else []
 period = s.radio('Period', ['All', 'Night', 'Day'], horizontal=False)
 hrs = s.slider('Hour of day (IST)', 0, 23, (0, 23))
+s.caption('The hour filter applies to the hourly charts.')
 
 sel = nd.copy()
 if len(sel) and period != 'All':
@@ -64,8 +65,8 @@ else:
 k = agg(base)
 
 st.title('Zippto Night Owl')
-st.caption('Night delivery economics for a 10-minute grocery app: 4 cities, 8 weeks, '
-           '316,981 delivered orders (28 Sep - 22 Nov 2026). Live demo reads the precomputed results in outputs/.')
+st.caption('Night delivery economics for a 10-minute grocery app: 4 cities, night window 28 Sep - 22 Nov 2026 '
+           '(173,726 delivered orders; 316,981 in the full dataset). This demo reads the precomputed results in outputs/.')
 
 page = s.radio('Page', ['Overview', 'Night vs Day', 'Profitability', 'Experiment', 'Data Quality', 'Forecast', 'Answers'])
 
