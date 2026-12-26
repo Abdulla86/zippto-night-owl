@@ -11,9 +11,9 @@ The dashboard is not a static snapshot. It queries a MySQL-compatible TiDB Cloud
 ## Results at a glance
 
 - Night delivery loses **Rs 21.52 per order** on the cost-sheet method (Rs 34.44 if refunds are charged in full); day delivery makes **Rs 97.17**.
-- Break-even is about **47 night orders per store-night** against a median of **31**. By city: Bengaluru 45, Mumbai 40, Gurugram 23, Hyderabad 23.
+- Break-even is about **46-48 night orders per store-night** across cities, against a median occupancy of **31**. Actual night orders per store-night by city: Bengaluru 45, Mumbai 40, Gurugram 23, Hyderabad 23.
 - The free-delivery waiver lifted night orders per user **14.9%** overall. The week-1 conversion gap (8.6% vs 6.6%) faded to zero by week 8, average basket was flat, and variable margin per user fell **Rs 8.77** (Holm p = 0.018).
-- Recommendation: **stop the waiver, keep night delivery running, fix store occupancy in Gurugram and Hyderabad.**
+- Recommendation: **end free delivery; keep Bengaluru and Mumbai on a time-limited trial at the standard fee; pause night operations in Hyderabad and Gurugram unless their fixed cost can be cut.**
 
 Full numbers, SQL and charts are in `outputs/`, `docs/` and the memo.
 
