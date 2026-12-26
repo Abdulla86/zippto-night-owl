@@ -68,7 +68,8 @@ extras.py          forecast, data-quality tables
 bonus.py           placebo check
 memo.py            builds the CFO memo PDF
 app.py             Streamlit app that queries the live MySQL-compatible database
-app_cloud.py       offline fallback app (reads outputs/*.csv, no database)
+app_cloud.py       Streamlit Community Cloud entry point (runs app.py)
+app_offline.py     offline fallback app (reads outputs/*.csv, no database)
 ask.py             natural-language question -> validated SQL -> answer
 sql/               schema, views, 12 business questions, read-only user
 docs/              definitions, data dictionary, cleaning report, unit economics, experiment, AI judgment
@@ -93,7 +94,7 @@ python -m pytest
 streamlit run app.py
 ```
 
-`app.py` reads the warehouse; that is what the public dashboard serves. `app_cloud.py` reads only `outputs/*.csv`, so it runs with no database and no API key if you want the demo offline.
+`app.py` reads the warehouse; that is what the public dashboard serves (`app_cloud.py` is the Community Cloud entry point that runs it). `app_offline.py` reads only `outputs/*.csv`, so it runs with no database and no API key if you want the demo offline.
 
 ## Live database
 
