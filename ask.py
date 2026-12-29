@@ -17,4 +17,4 @@ def ask(question):
     sql=validate(sql.strip().strip('`').removeprefix('sql').strip().rstrip(';'))
     with create_engine(os.environ['READONLY_DB_URL']).connect() as c:
         c.execute(text('SET SESSION MAX_EXECUTION_TIME=10000')); df=pd.read_sql(text(sql),c)
-    return sql,df,llm(f'Question: {question}\nResult:\n{df.head(30).to_csv(index=False)}\nAnswer in two sentences using only these numbers. Do not claim causes the data does not show.')
+    return sql,df,llm(f'Question: {question}\nResult:\n{df.head(30).to_csv(index=False)}\nAnswer in two plain sentences that start with words, not with a bare number or a list. Copy every number exactly as it appears in the result; do not recalculate or reformat it. In this view night = 1 means night orders and night = 0 means day orders, so label each figure correctly and never swap them. Do not claim causes the data does not show.')
